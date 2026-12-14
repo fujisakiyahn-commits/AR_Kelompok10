@@ -1,0 +1,28 @@
+==================================================
+01_KandidatMarker_Fuji Sakiyah Nst
+==================================================
+
+1. KANDIDAT MARKER
+
++-------------------+---------------------------------------------------+
+| Nama Gambar       | Alasan Memilih / Fitur Visual                     |
++-------------------+---------------------------------------------------+
+| Kandidat 1:       | - Gambar memiliki pola garis yang tegas dan        |
+| Marker_Pattern_A  |   kontras warna yang tinggi.                      |
+|                   | - Mudah dideteksi oleh kamera AR pada berbagai   |
+|                   |   kondisi pencahayaan.                            |
++-------------------+---------------------------------------------------+
+| Kandidat 2:       | - Memiliki variasi elemen visual yang kaya.       |
+| Marker_Pattern_B  | - Kurang kontras dibanding Kandidat 1 sehingga   |
+|                   |   pelacakan (tracking) kadang kurang stabil.       |
++-------------------+---------------------------------------------------+
+
+
+2. ALASAN MEMILIH MARKER FINAL
+
+Marker Final yang Dipilih: Marker_Pattern_A
+
+Alasan:
+1. Memiliki kontras dan kejelasan fitur visual (feature points) yang paling tinggi.
+2. Tingkat kestabilan pelacakan (tracking stability) pada Unity AR Foundation / Vuforia jauh lebih baik dibanding Kandidat 2.
+3. Objek 3D (3D Plane/Mesh/Primitive) dapat muncul di atas marker dengan presisi tinggi tanpa sering mengalami jittering (pergeseran posisi).

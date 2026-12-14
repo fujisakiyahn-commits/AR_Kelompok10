@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
@@ -17,6 +18,7 @@ public class MultiMarkerSpawner : MonoBehaviour
 
     public List<MarkerPrefab> markers = new List<MarkerPrefab>();
     public float hideDelay = 0.5f;
+    public TMP_Text statusText;   // opsional, isi dengan teks UI
 
     public Transform CurrentTarget { get; private set; }
     public MarkerPrefab CurrentInfo { get; private set; }
@@ -24,6 +26,9 @@ public class MultiMarkerSpawner : MonoBehaviour
     ARTrackedImageManager manager;
     readonly Dictionary<string, GameObject> spawned = new Dictionary<string, GameObject>();
     readonly Dictionary<string, float> lastSeen = new Dictionary<string, float>();
+    readonly Dictionary<string, bool> wasVisible = new Dictionary<string, bool>();
+    readonly HashSet<string> everFound = new HashSet<string>();
+    string status = "WAITING";
 
     void Awake() { manager = GetComponent<ARTrackedImageManager>(); }
     void OnEnable() { manager.trackablesChanged.AddListener(OnChanged); }
@@ -65,6 +70,21 @@ public class MultiMarkerSpawner : MonoBehaviour
             if (kv.Value == null) continue;
 
             bool visible = lastSeen.TryGetValue(kv.Key, out var t) && Time.time - t < hideDelay;
+            wasVisible.TryGetValue(kv.Key, out var was);
+
+            if (visible && !was)
+            {
+                status = everFound.Contains(kv.Key) ? "RECOVER" : "FOUND";
+                everFound.Add(kv.Key);
+                Debug.Log("[Tracking] " + status + ": " + kv.Key);
+            }
+            else if (!visible && was)
+            {
+                status = "LOST";
+                Debug.Log("[Tracking] LOST: " + kv.Key);
+            }
+
+            wasVisible[kv.Key] = visible;
             kv.Value.SetActive(visible);
 
             if (visible && t > newest)
@@ -77,5 +97,8 @@ public class MultiMarkerSpawner : MonoBehaviour
 
         CurrentTarget = best;
         CurrentInfo = bestInfo;
+
+        if (statusText != null)
+            statusText.text = "Status: " + status + "\nInstance: " + spawned.Count;
     }
 }
